@@ -2,7 +2,9 @@
 
 플라스틱 포장의 재활용 등급을 확인하고, **무엇을 가장 적게 바꾸면 등급이 오르는지** 알려주는 웹 도구입니다. 포장을 직접 고르거나 설계하는 작은 업체를 위해 만들었습니다.
 
-**쓰는 방법:** [최신 릴리즈](https://github.com/iamtalker/packaging-recyclability-guide/releases/latest)의 소스 압축 파일을 내려받아 풀고 `index.html`을 브라우저로 엽니다. 설치와 로그인이 필요 없고, 입력한 내용은 외부로 전송되지 않습니다.
+**바로 쓰기:** https://iamtalker.github.io/packaging-recyclability-guide/
+
+설치와 로그인이 필요 없고, 입력한 내용은 외부로 전송되지 않습니다. 인터넷 없이 쓰려면 [최신 릴리즈](https://github.com/iamtalker/packaging-recyclability-guide/releases/latest)의 소스 압축 파일을 풀고 `index.html`을 여세요.
 
 ## 왜 만들었나
 
