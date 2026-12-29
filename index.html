@@ -24,8 +24,9 @@ button,.types label{font:inherit;cursor:pointer}
 .box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px}
 #result{position:sticky;top:16px}
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
-fieldset:first-child{border-top:0;padding-top:0}
+fieldset:first-of-type{border-top:0;padding-top:0}
 legend{font-weight:600;padding:0;float:left;width:100%;margin-bottom:6px}legend+*{clear:both}
+.notice{background:var(--acc-soft);border-radius:8px;padding:10px 12px;font-size:.93rem}
 .part{color:var(--sub);font-weight:400;font-size:.87rem;margin-right:6px}
 .opt{display:flex;gap:8px;padding:5px 0;cursor:pointer}.opt input{accent-color:var(--acc);margin:6px 0 0;flex:none}
 .calc{background:var(--acc-soft);border-radius:8px;padding:12px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:end}
@@ -62,7 +63,7 @@ footer{padding-top:24px;padding-bottom:48px;font-size:.9rem;color:var(--sub)}
 (() => {
   const R = PackRules, $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let type = 'pet'; const store = { pet: {}, tray: {}, film: {} }; const calc = { type: 'normal', ml: '', g: '' };
+  let type = 'pet'; const store = Object.fromEntries(Object.keys(R.TYPES).map(k => [k, {}])); const calc = { type: 'normal', ml: '', g: '' };
 
   $('types').innerHTML = Object.values(R.TYPES).map(t =>
     `<label><input type="radio" name="type" value="${t.id}" ${t.id === type ? 'checked' : ''}>${esc(t.name)}</label>`).join('');
@@ -83,7 +84,7 @@ footer{padding-top:24px;padding-bottom:48px;font-size:.9rem;color:var(--sub)}
   }
   function form() {
     const a = store[type];
-    $('form').innerHTML = R.visible(R.TYPES[type], a).map(f => `<fieldset><legend><span class="part">${esc(f.part)}</span>${esc(f.q)}</legend>
+    $('form').innerHTML = (R.TYPES[type].notice ? `<p class="notice">${esc(R.TYPES[type].notice)}</p>` : '') + R.visible(R.TYPES[type], a).map(f => `<fieldset><legend><span class="part">${esc(f.part)}</span>${esc(f.q)}</legend>
       ${f.help ? `<p class="sub">${esc(f.help)}</p>` : ''}${f.calc ? calcBox() : ''}
       ${f.options.map(x => `<label class="opt"><input type="radio" name="${f.id}" value="${x.v}" ${a[f.id] === x.v ? 'checked' : ''}><span>${esc(x.label)}</span></label>`).join('')}</fieldset>`).join('');
   }

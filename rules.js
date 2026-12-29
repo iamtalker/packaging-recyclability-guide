@@ -23,6 +23,7 @@
     1 / (LIGHT[type].k * Math.pow(volumeMl / 0.9, LIGHT[type].e));
 
   const o = (v, label, extra) => Object.assign({ v, label }, extra);
+  // to: 이 선택지로 바꾸라는 안내, from: 지금 선택이 특정 값일 때 쓰는 안내, only: 지금 선택이 이 값들일 때만 권함
   const r = (part, g, why, extra) => Object.assign({ part, g, why }, extra);
 
   /* ---------- 페트병 ---------- */
@@ -44,10 +45,10 @@
           o('ok', '1 이하', { to: '빈 병 무게를 줄여 경량화지수를 1 이하로 낮추기', note: '강도와 유통 중 파손을 함께 시험하세요.' }),
           o('over', '1 초과')] },
       { id: 'label', part: '라벨', q: '라벨은 어떤 것인가요?', options: [
-        o('none', '없음 (소비기한·제조일자만 인쇄한 경우 포함)', { to: '라벨 없애기', note: '법정 표시사항을 옮길 자리를 먼저 정하세요.' }),
+        o('none', '없음 (소비기한·제조일자만 인쇄한 경우 포함)', { to: '라벨 없애기', from: { print: '몸체 인쇄 없애기' }, note: '법정 표시사항을 옮길 자리를 먼저 정하세요.' }),
         o('cap', '병마개에 붙은 라벨만 사용', { to: '라벨을 병마개 부착형으로 바꾸기' }),
         o('light', '물에 뜨는 합성수지 (비중 1 미만: PE, PP 등)', { to: '라벨을 물에 뜨는 재질(비중 1 미만)로 바꾸기' }),
-        o('heavy', '물에 가라앉는 합성수지 (비중 1 이상: PET, PS 등)', { to: '라벨을 비중 1 이상의 합성수지로 바꾸기' }),
+        o('heavy', '물에 가라앉는 합성수지 (비중 1 이상: PET, PS 등)'),
         o('ink', '병과 같은 PET + 비접착 + 열알칼리성 분리 잉크', { to: '라벨을 비접착 PET + 열알칼리성 분리 잉크로 바꾸기' }),
         o('print', '병에 직접 인쇄'),
         o('bad', 'PVC, 종이 등 합성수지가 아닌 재질, 금속이 섞인 재질'),
@@ -64,8 +65,8 @@
       { id: 'cap', part: '마개·부속', q: '마개와 부속(손잡이, 펌프 등) 중 가장 불리한 것은?', options: [
         o('light', '물에 뜨는 합성수지 (비중 1 미만: PE, PP 등)', { to: '마개·부속을 물에 뜨는 합성수지(PE, PP 등)로 바꾸기' }),
         o('pet', '무색 PET 단일재질', { to: '마개·부속을 무색 PET 단일재질로 바꾸기' }),
-        o('part', '금속 등이 들어 있지만 전체 비중이 1 미만', { to: '부속 전체 비중을 1 미만으로 낮추기' }),
-        o('sep', '합성수지가 아닌 부분을 병과 마개에서 모두 분리 가능', { to: '합성수지가 아닌 부분을 병과 마개에서 분리되게 만들기' }),
+        o('part', '금속 등이 들어 있지만 전체 비중이 1 미만', { to: 'PVC가 아니라면 부속 전체 비중을 1 미만으로 낮추기', only: ['bad'] }),
+        o('sep', '합성수지가 아닌 부분을 병과 마개에서 모두 분리 가능', { to: 'PVC가 아니라면 그 부분을 병과 마개에서 분리되게 만들기', only: ['bad'] }),
         o('lid', '완전히 떼어내야 쓸 수 있는 속마개(리드)'),
         o('heavy', '물에 가라앉는 합성수지 (비중 1 이상)'),
         o('bad', 'PVC 또는 합성수지가 아닌 재질'),
@@ -115,11 +116,11 @@
   const isSeparate = v => v === 'same' || v === 'plastic' || v === 'non';
   const attach = (id, part, q, isLid) => [
     { id, part, q, options: [
-      o('none', '없음', { to: `${part} 없애기`, note: isLid ? '밀봉과 위생에 문제가 없는지 확인하세요.' : '법정 표시사항을 옮길 자리를 먼저 정하세요.' }),
+      o('none', '없음', { to: `${part} 없애기`, from: { print: '몸체 인쇄 없애기' }, note: isLid ? '밀봉과 위생에 문제가 없는지 확인하세요.' : '법정 표시사항을 옮길 자리를 먼저 정하세요.' }),
       ...(isLid ? [] : [o('print', '용기에 직접 인쇄', { to: '라벨 대신 용기에 직접 인쇄하기' })]),
-      o('same', '용기와 같은 재질 (PE·PP끼리는 같은 재질로 봄)', { to: `${part} 재질을 용기와 같게 맞추기 (PE·PP끼리는 가능)` }),
-      o('plastic', '용기와 다른 합성수지', { to: `${part} 재질을 다른 합성수지로 바꾸기` }),
-      o('non', '종이·알루미늄 등 합성수지가 아닌 재질 포함', { to: `${part} 재질을 합성수지가 아닌 것으로 바꾸기` }),
+      o('same', '용기와 같은 재질 (PE·PP끼리는 같은 재질로 봄)', { to: `${part} 재질을 용기와 같게 맞추기 (PE·PP끼리는 가능)`, from: { print: '직접 인쇄 대신 용기와 같은 재질의 라벨 쓰기' } }),
+      o('plastic', '용기와 다른 합성수지', { to: `${part} 재질을 다른 합성수지로 바꾸기`, from: { print: '직접 인쇄 대신 합성수지 라벨 쓰기' } }),
+      o('non', '종이·알루미늄 등 합성수지가 아닌 재질 포함'),
       o('pvc', 'PVC 계열'),
       ...(isLid ? [o('peel', '완전히 떼어내야 쓸 수 있는 속마개(리드), 빨대 없음')] : []),
       o('law', '법정 어린이보호·특수·안전 포장이라 분리 불가', { lock: true })] },
@@ -136,8 +137,8 @@
       { id: 'body', part: '몸체', q: '용기 몸체의 재질은?', cost: 3, help: '페트병과 스티로폼 같은 발포합성수지는 제외합니다.', options: [
         o('petClear', 'PET 단일재질, 무색', { to: '몸체를 무색 PET 단일재질로 바꾸기' }), o('petColor', 'PET, 색 있음'),
         o('mono', 'PP·PE·PS 등 PET가 아닌 단일재질', { to: '몸체를 PP·PE 등 단일재질로 바꾸기', note: '산소·수분 차단이 필요한 내용물이면 보존성을 확인하세요.' }),
-        o('bio', '생분해성수지'), o('multi', '두 가지 이상의 합성수지를 겹친 복합재질', { to: '몸체를 합성수지끼리만 겹친 재질로 바꾸기' }),
-        o('mixSep', '합성수지 + 다른 재질, 서로 분리 가능', { to: '몸체의 다른 재질을 합성수지와 분리되게 만들기' }),
+        o('bio', '생분해성수지'), o('multi', '두 가지 이상의 합성수지를 겹친 복합재질', { to: '몸체를 합성수지끼리만 겹친 재질로 바꾸기', only: ['mixStuck'] }),
+        o('mixSep', '합성수지 + 다른 재질, 서로 분리 가능', { to: '몸체의 다른 재질을 합성수지와 분리되게 만들기', only: ['mixStuck'] }),
         o('mixStuck', '합성수지 + 다른 재질, 분리 불가 (탄산칼슘·미네랄 혼합 포함)'),
         o('petg', 'PET-G가 섞임'), o('pvc', 'PVC 계열')] },
       ...attach('label', '라벨', '라벨이나 인쇄는?', false),
@@ -174,15 +175,15 @@
     fields: [
       { id: 'body', part: '몸체', q: '필름 몸체의 재질은?', cost: 3, options: [
         o('mono', '합성수지 단일재질', { to: '필름을 단일재질로 바꾸기', note: '산소·수분 차단과 밀봉 강도를 확인하세요.' }),
-        o('multi', '두 가지 이상의 합성수지를 겹침', { to: '필름을 합성수지끼리만 겹친 재질로 바꾸기' }),
-        o('alThin', '알루미늄 포함, 알루미늄 두께 50㎛ 이하', { to: '알루미늄 두께를 50㎛ 이하로 줄이기' }),
+        o('multi', '두 가지 이상의 합성수지를 겹침', { to: '필름을 합성수지끼리만 겹친 재질로 바꾸기', only: ['mix'] }),
+        o('alThin', '알루미늄 포함, 알루미늄 두께 50㎛ 이하', { to: '알루미늄이 문제라면 두께를 50㎛ 이하로 줄이기', only: ['mix'] }),
         o('bio', '생분해성수지'),
         o('mix', '종이 등 다른 재질 포함, 또는 알루미늄 50㎛ 초과 (탄산칼슘·미네랄 혼합 포함)'), o('pvc', 'PVC 계열')] },
       { id: 'att', part: '라벨·마개·부속', q: '라벨, 마개, 부속 중 가장 불리한 것은?', options: [
         o('none', '없음', { to: '라벨·부속 없애기', note: '법정 표시사항을 옮길 자리를 먼저 정하세요.' }),
         o('print', '필름에 직접 인쇄', { to: '라벨 대신 필름에 직접 인쇄하기' }),
         o('plastic', '합성수지 재질', { to: '라벨·부속을 합성수지로 바꾸기' }),
-        o('sep', '종이·금속 등 다른 재질, 분리 가능', { to: '라벨·부속을 손으로 남김없이 분리되게 만들기' }),
+        o('sep', '종이·금속 등 다른 재질, 분리 가능', { to: '라벨·부속을 손으로 남김없이 분리되게 만들기', only: ['stuck'] }),
         o('stuck', '종이·금속 등 다른 재질, 분리 불가'), o('pvc', 'PVC 계열'),
         o('law', '법정 어린이보호·특수·안전 포장이라 분리 불가', { lock: true })] }
     ],
@@ -197,7 +198,72 @@
     }
   };
 
-  const TYPES = { pet, tray, film };
+  /* ---------- 폴리스티렌페이퍼 ---------- */
+  const LAW = '법정 안전 포장이라 분리할 수 없는 경우는 보통으로 봅니다.';
+  const psp = {
+    id: 'psp', name: '폴리스티렌페이퍼 (컵라면 용기, 고기·생선 받침 등)', ref: '별표 1의 6',
+    notice: '정부가 컵라면 용기의 재활용 등급을 낮추는 방안을 검토한다고 2026년 12월에 보도되었습니다. 앞으로 판정이 달라질 수 있습니다.',
+    fields: [
+      { id: 'body', part: '몸체', q: '용기 몸체는 어떤 것인가요?', cost: 3, help: '종이로 만든 컵은 해당하지 않습니다. 둘 이상 해당하면 아래쪽 항목을 고르세요.', options: [
+        o('white', '백색 폴리스티렌페이퍼 단일재질', { to: '몸체를 백색 단일재질로 바꾸기' }),
+        o('sep', '다른 재질과 결합, 서로 분리 가능', { to: '몸체의 다른 재질을 분리되게 만들기', only: ['stuck'] }),
+        o('color', '백색이 아닌 색'),
+        o('stuck', '다른 재질과 결합, 분리 불가')] },
+      { id: 'att', part: '라벨·뚜껑·부속', q: '라벨, 인쇄, 뚜껑, 부속 중 가장 불리한 것은?', options: [
+        o('none', '없음', { to: '라벨·뚜껑·부속 없애기', from: { print: '몸체 인쇄 없애기' }, note: '법정 표시사항, 밀봉, 위생을 먼저 확인하세요.' }),
+        o('sameSep', '몸체와 같은 재질, 분리 가능', { to: '라벨·뚜껑·부속을 몸체와 같은 재질로 하고 분리되게 만들기', from: { print: '직접 인쇄 대신 몸체와 같은 재질의 분리되는 라벨 쓰기', sameStuck: '라벨·뚜껑·부속을 손으로 남김없이 분리되게 만들기' } }),
+        o('diffSep', '몸체와 다른 재질, 분리 가능', { to: '라벨·뚜껑·부속을 손으로 남김없이 분리되게 만들기', from: { pvc: '라벨·뚜껑·부속을 PVC가 아닌 분리되는 재질로 바꾸기', print: '직접 인쇄 대신 분리되는 라벨 쓰기', sameStuck: '라벨·뚜껑·부속을 분리되는 다른 재질로 바꾸기' } }),
+        o('part', '필수 표시사항만 몸체에 인쇄', { to: '라벨 대신 필수 표시사항만 몸체에 인쇄하기', from: { print: '몸체 인쇄를 필수 표시사항만으로 줄이기' } }),
+        o('sameStuck', '몸체와 같은 재질, 분리 불가', { to: '라벨·뚜껑·부속을 몸체와 같은 재질로 바꾸기', from: { print: '직접 인쇄 대신 몸체와 같은 재질의 라벨 쓰기' } }),
+        o('law', '법정 어린이보호·특수·안전 포장이라 분리 불가', { lock: true }),
+        o('print', '몸체에 직접 인쇄 (필수 표시사항을 넘는 인쇄)'),
+        o('diffStuck', '몸체와 다른 재질, 분리 불가'), o('pvc', 'PVC 계열')] }
+    ],
+    judge(a) {
+      const B = { white: [BEST, '백색 단일재질입니다.'], sep: [MID, '다른 재질이 있지만 분리할 수 있습니다.'],
+        color: [HARD, '백색이 아니면 재활용 어려움입니다.'], stuck: [HARD, '다른 재질을 분리할 수 없습니다.'] }[a.body];
+      const T = { none: [BEST, '없습니다.'], sameSep: [BEST, '몸체와 같은 재질이고 분리할 수 있습니다.'],
+        diffSep: [GOOD, '다른 재질이지만 분리할 수 있습니다.'], part: [GOOD, '필수 표시사항만 인쇄했습니다.'],
+        sameStuck: [MID, '같은 재질이지만 분리할 수 없습니다.'], law: [MID, LAW],
+        print: [HARD, '몸체에 직접 인쇄하면 재활용 어려움입니다.'], diffStuck: [HARD, '다른 재질인데 분리할 수 없습니다.'],
+        pvc: [HARD, 'PVC 계열은 재활용을 어렵게 합니다.'] }[a.att];
+      return [r('몸체', B[0], B[1]), r('라벨·뚜껑·부속', T[0], T[1])];
+    }
+  };
+
+  /* ---------- 일반 발포합성수지 ---------- */
+  const foam = {
+    id: 'foam', name: '스티로폼 등 발포합성수지 (상자, 완충재 등)', ref: '별표 1의 5',
+    fields: [
+      { id: 'body', part: '몸체', q: '몸체는 어떤 것인가요?', cost: 3, help: '발포 폴리스티렌(EPS), 발포 폴리에틸렌(EPE), 발포 폴리프로필렌(EPP) 등입니다. 둘 이상 해당하면 아래쪽 항목을 고르세요.', options: [
+        o('white', '백색 단일재질', { to: '몸체를 백색 단일재질로 바꾸기' }),
+        o('black', '검은색 EPE 또는 EPP'),
+        o('sep', '다른 재질과 결합, 서로 분리 가능', { to: '몸체의 다른 재질을 분리되게 만들기', only: ['stuck'] }),
+        o('color', '그 밖의 색 (검은색 EPS 포함)'),
+        o('stuck', '다른 재질과 결합, 분리 불가')] },
+      { id: 'att', part: '라벨·마개·부속', q: '라벨, 테이프, 인쇄, 부속 중 가장 불리한 것은?', options: [
+        o('none', '없음', { to: '라벨·부속 없애기', from: { print: '몸체 인쇄 없애기' }, note: '법정 표시사항을 옮길 자리를 먼저 정하세요.' }),
+        o('same', '몸체와 같은 재질', { to: '라벨·부속을 몸체와 같은 재질로 바꾸기', from: { print: '직접 인쇄 대신 몸체와 같은 재질의 라벨 쓰기' } }),
+        o('part', '필수 표시사항만 몸체에 인쇄', { to: '라벨 대신 필수 표시사항만 몸체에 인쇄하기', from: { print: '몸체 인쇄를 필수 표시사항만으로 줄이기' } }),
+        o('sign', '몸체와 다른 재질, 분리 가능하고 분리배출 안내 문구 있음', { to: '라벨·부속을 분리되게 하고 떼어서 버리라는 안내 문구 넣기', from: { pvc: '라벨·부속을 PVC가 아닌 분리되는 재질로 바꾸고 떼어서 버리라는 안내 문구 넣기', noSign: '라벨·부속을 떼어서 버리라는 안내 문구 넣기', print: '직접 인쇄 대신 분리되는 라벨을 쓰고 떼어서 버리라는 안내 문구 넣기' } }),
+        o('noSign', '몸체와 다른 재질, 분리 가능하지만 안내 문구 없음', { to: '라벨·부속을 손으로 남김없이 분리되게 만들기', from: { pvc: '라벨·부속을 PVC가 아닌 분리되는 재질로 바꾸기', print: '직접 인쇄 대신 분리되는 라벨 쓰기' } }),
+        o('law', '법정 어린이보호·특수·안전 포장이라 분리 불가', { lock: true }),
+        o('print', '몸체에 직접 인쇄 (필수 표시사항을 넘는 인쇄)'),
+        o('stuck', '몸체와 다른 재질, 분리 불가'), o('pvc', 'PVC 계열')] }
+    ],
+    judge(a) {
+      const B = { white: [GOOD, '백색 단일재질입니다.'], black: [MID, '검은색 EPE·EPP는 보통입니다.'],
+        sep: [MID, '다른 재질이 있지만 분리할 수 있습니다.'], color: [HARD, '백색이 아니면 재활용 어려움입니다.'],
+        stuck: [HARD, '다른 재질을 분리할 수 없습니다.'] }[a.body];
+      const T = { none: [GOOD, '없습니다.'], same: [GOOD, '몸체와 같은 재질입니다.'], part: [GOOD, '필수 표시사항만 인쇄했습니다.'],
+        sign: [GOOD, '분리할 수 있고 분리배출 안내 문구가 있습니다.'], noSign: [MID, '분리할 수 있지만 분리배출 안내 문구가 없습니다.'],
+        law: [MID, LAW], print: [HARD, '몸체에 직접 인쇄하면 재활용 어려움입니다.'],
+        stuck: [HARD, '다른 재질인데 분리할 수 없습니다.'], pvc: [HARD, 'PVC 계열은 재활용을 어렵게 합니다.'] }[a.att];
+      return [r('몸체', B[0], B[1]), r('라벨·마개·부속', T[0], T[1])];
+    }
+  };
+
+  const TYPES = { pet, tray, film, psp, foam };
   const visible = (t, a) => t.fields.filter(f => !f.when || f.when(a));
   const option = (f, v) => f.options.find(x => x.v === v);
 
@@ -212,7 +278,7 @@
 
   /* 목표 등급마다 비용이 가장 작은 변경 조합을 전수 탐색한다.
    * 비용: 몸체 재질 3, 그 밖의 변경 1. 실제 금액이 아니라 '바꿀 것이 적은 순서'를 위한 가중치다. */
-  function improve(typeId, answers, perGrade = 3) {
+  function improve(typeId, answers, perGrade = 4) {
     const t = TYPES[typeId], now = evaluate(typeId, answers);
     if (!now.complete) return [];
     const seen = visible(t, answers).map(f => f.id), best = {};
@@ -231,15 +297,17 @@
       if (cur) walk(i + 1, { ...a, [f.id]: cur.v }, cost, changes);
       if (f.fixed || (cur && cur.lock)) return;
       for (const x of f.options) {
-        if (cur && x.v === cur.v) continue;
+        if (cur && (x.v === cur.v || (x.only && !x.only.includes(cur.v)))) continue;
         // 변경 때문에 새로 생긴 질문은 가장 불리한 답(to 없음)을 비용 없이 가정한다. 그래야 불필요한 변경을 권하지 않는다.
         if (!x.to) { if (!cur) walk(i + 1, { ...a, [f.id]: x.v }, cost, changes); continue; }
         walk(i + 1, { ...a, [f.id]: x.v }, cost + (f.cost || 1),
-          changes.concat({ field: f.id, part: f.part, value: x.v, to: x.to, note: x.note || '' }));
+          changes.concat({ field: f.id, part: f.part, value: x.v, to: (cur && x.from && x.from[cur.v]) || x.to, note: x.note || '' }));
       }
     };
     walk(0, {}, 0, []);
-    return Object.keys(best).map(Number).sort((x, y) => x - y)
+    const grades = Object.keys(best).map(Number).sort((x, y) => x - y);
+    // 더 적게 바꿔 더 높은 등급이 되는 방법이 있으면 낮은 등급의 방법은 보여 주지 않는다.
+    return grades.filter(g => !grades.some(h => h > g && best[h].cost < best[g].cost))
       .map(g => ({ grade: g, name: GRADES[g], cost: best[g].cost, total: best[g].list.length, plans: best[g].list.slice(0, perGrade) }));
   }
 

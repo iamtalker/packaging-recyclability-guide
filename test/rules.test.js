@@ -23,6 +23,28 @@ test('보통이 목표면 병 무게를 줄이라고 하지 않는다', () => {
   assert.ok(s.find(x => x.grade === 3).plans.every(p => p.changes.some(c => c.field === 'light')));
 });
 
+test('개선 안내는 지금 상태에 맞는 말로 나온다', () => {
+  const says = (t, a) => R.improve(t, a).flatMap(s => s.plans.flatMap(p => p.changes.map(c => c.to)));
+  assert.ok(says('foam', { body: 'white', att: 'noSign' }).includes('라벨·부속을 떼어서 버리라는 안내 문구 넣기'));
+  assert.ok(!says('foam', { body: 'white', att: 'noSign' }).some(x => x.includes('인쇄를 필수')));
+  assert.ok(says('psp', { body: 'white', att: 'print' }).includes('몸체 인쇄를 필수 표시사항만으로 줄이기'));
+  // 색이나 PVC가 문제인데 다른 재질을 분리하라거나 알루미늄을 줄이라고 하면 안 된다.
+  assert.ok(!says('psp', { body: 'color', att: 'none' }).some(x => x.includes('다른 재질')));
+  assert.ok(!says('foam', { body: 'color', att: 'none' }).some(x => x.includes('다른 재질')));
+  assert.ok(!says('tray', { body: 'petColor', label: 'none', lid: 'none' }).some(x => /다른 재질|겹친/.test(x)));
+  assert.ok(!says('film', { body: 'pvc', att: 'none' }).some(x => /알루미늄|겹친/.test(x)));
+  for (const type of Object.keys(R.TYPES)) for (const f of R.TYPES[type].fields) for (const x of f.options) for (const k of x.only || []) assert.ok(f.options.some(y => y.v === k));
+  for (const type of Object.keys(R.TYPES)) for (const f of R.TYPES[type].fields) for (const x of f.options)
+    for (const k of Object.keys(x.from || {})) if (!(f.id === 'lid' && k === 'print')) assert.ok(f.options.some(y => y.v === k), f.id + k);
+});
+
+test('더 적게 바꿔 더 높은 등급이 되면 낮은 등급의 방법은 숨긴다', () => {
+  assert.deepStrictEqual(R.improve('pet', { ...BASE.pet, body: 'petg' }).map(s => s.grade), [3]);
+  assert.deepStrictEqual(R.improve('pet', { ...BASE.pet, color: 'etc' }).map(s => s.grade), [1, 3]);
+  for (const type of Object.keys(R.TYPES)) { let i = 0; for (const a of all(type)) { if (i++ % 13) continue;
+    const s = R.improve(type, a); for (let k = 1; k < s.length; k++) assert.ok(s[k].cost >= s[k - 1].cost); } }
+});
+
 function* all(type) {
   const t = R.TYPES[type];
   function* go(i, a) {
@@ -35,7 +57,7 @@ function* all(type) {
 }
 for (const type of Object.keys(R.TYPES)) test(`${type}: 모든 조합에서 개선안을 적용하면 약속한 등급이 된다`, () => {
   let n = 0, i = 0;
-  const step = type === 'film' ? 1 : 7;
+  const step = type === 'pet' || type === 'tray' ? 7 : 1;
   for (const a of all(type)) {
     const now = R.evaluate(type, a); assert.ok(now.complete);
     if (i++ % step) continue;
