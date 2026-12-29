@@ -1,0 +1,35 @@
+{
+  "source": "한국환경공단 포장재 재질구조 간이평가 화면에서 직접 선택해 얻은 자체평가등급",
+  "url": "https://portal.budamgum.or.kr/cmb/portal/eprPackngEvlCalr.do",
+  "standard": "25.01.07 시행 (화면에서 선택된 기준)",
+  "collected": "2026-12-29",
+  "cases": [
+    ["pet", {"label":"none"}, "최우수"], ["pet", {"label":"cap"}, "최우수"],
+    ["pet", {"label":"light","tear":"yes","glue":"none"}, "최우수"], ["pet", {"label":"light","tear":"yes","glue":"tiny"}, "최우수"],
+    ["pet", {"label":"light","tear":"yes","glue":"limit"}, "우수"], ["pet", {"label":"ink"}, "우수"],
+    ["pet", {"label":"light","tear":"no","glue":"none"}, "보통"], ["pet", {"label":"light","tear":"yes","glue":"over"}, "보통"],
+    ["pet", {"label":"light","tear":"no","glue":"limit"}, "보통"], ["pet", {"label":"heavy","tear":"yes","glue":"none"}, "보통"],
+    ["pet", {"label":"heavy","tear":"no","glue":"none"}, "어려움"], ["pet", {"label":"light","tear":"yes","glue":"fixed"}, "어려움"],
+    ["pet", {"color":"green"}, "보통"], ["pet", {"color":"etc"}, "어려움"], ["pet", {"body":"multi"}, "어려움"],
+    ["pet", {"cap":"pet"}, "최우수"], ["pet", {"cap":"heavy"}, "어려움"], ["pet", {"cap":"bad"}, "어려움"],
+    ["pet", {"cap":"part"}, "보통"], ["pet", {"cap":"sep"}, "보통"], ["pet", {"cap":"lid"}, "보통"],
+    ["pet", {"use":"drink","light":"over"}, "우수"],
+
+    ["tray", {"body":"petClear"}, "최우수"], ["tray", {"body":"petClear","label":"plastic","labelJoin":"free"}, "우수"],
+    ["tray", {"body":"petClear","label":"plastic","labelJoin":"peel"}, "보통"], ["tray", {"body":"petClear","label":"print"}, "보통"],
+    ["tray", {"body":"petClear","label":"plastic","labelJoin":"stuck"}, "어려움"], ["tray", {"body":"petClear","label":"pvc"}, "어려움"],
+    ["tray", {"body":"petClear","lid":"peel"}, "보통"], ["tray", {"body":"petColor"}, "어려움"], ["tray", {"body":"petg"}, "어려움"],
+    ["tray", {"body":"mono"}, "우수"], ["tray", {"body":"mono","label":"print"}, "우수"],
+    ["tray", {"body":"mono","label":"same","labelJoin":"stuck"}, "우수"], ["tray", {"body":"mono","label":"plastic","labelJoin":"peel"}, "우수"],
+    ["tray", {"body":"mono","label":"plastic","labelJoin":"stuck"}, "어려움"], ["tray", {"body":"mono","label":"non","labelJoin":"peel"}, "보통"],
+    ["tray", {"body":"mono","lid":"peel"}, "보통"], ["tray", {"body":"bio"}, "보통"], ["tray", {"body":"pvc"}, "어려움"],
+    ["tray", {"body":"multi"}, "보통"], ["tray", {"body":"multi","label":"same","labelJoin":"stuck"}, "보통"],
+    ["tray", {"body":"multi","label":"non","labelJoin":"peel"}, "보통"], ["tray", {"body":"multi","label":"non","labelJoin":"stuck"}, "어려움"],
+    ["tray", {"body":"mixSep"}, "보통"], ["tray", {"body":"mixStuck"}, "어려움"],
+
+    ["film", {"body":"mono"}, "우수"], ["film", {"body":"mono","att":"plastic"}, "우수"], ["film", {"body":"mono","att":"print"}, "우수"],
+    ["film", {"body":"mono","att":"pvc"}, "어려움"], ["film", {"body":"mono","att":"stuck"}, "어려움"], ["film", {"body":"mono","att":"sep"}, "보통"],
+    ["film", {"body":"mix"}, "어려움"], ["film", {"body":"pvc"}, "어려움"], ["film", {"body":"bio"}, "보통"], ["film", {"body":"multi"}, "보통"],
+    ["film", {"body":"multi","att":"plastic"}, "보통"], ["film", {"body":"alThin"}, "보통"], ["film", {"body":"multi","att":"stuck"}, "어려움"]
+  ]
+}
