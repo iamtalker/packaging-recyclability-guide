@@ -57,7 +57,7 @@ footer{padding-top:24px;padding-bottom:48px;font-size:.9rem;color:var(--sub)}
 </main>
 <footer>
   <p>이 결과는 참고용이며 법적 효력이 없습니다. 정식 등급은 <a href="https://portal.budamgum.or.kr/cmb/portal/epr/system/eprPackngSystem.do?tp=01">한국환경공단 평가</a>로 정해집니다.</p>
-  <p>판정 기준은 <a href="https://www.law.go.kr/admRulLsInfoP.do?admRulId=2074445&efYd=0">포장재 재활용 용이성 등급평가 기준</a> 별표 1(환경부고시 제2025-165호, 2025년 10월 1일 시행)입니다. 이후 개정되었는지 확인하고 쓰세요. 입력한 내용은 이 브라우저 밖으로 전송되지 않습니다.</p>
+  <p>판정 기준은 <a href="https://www.law.go.kr/admRulLsInfoP.do?admRulId=2074445&efYd=0">포장재 재활용 용이성 등급평가 기준</a> 별표 1과 별표 2(환경부고시 제2025-165호, 2025년 10월 1일 시행)입니다. 2026년 12월 30일에 현행인 것을 확인했습니다. 이후 개정되었는지 확인하고 쓰세요. 입력한 내용은 이 브라우저 밖으로 전송되지 않습니다.</p>
 </footer>
 <script src="rules.js"></script>
 <script>
@@ -81,7 +81,7 @@ footer{padding-top:24px;padding-bottom:48px;font-size:.9rem;color:var(--sub)}
     const ml = +calc.ml, g = +calc.g;
     if (!(ml > 0)) return '내용량과 라벨·마개를 뺀 무게를 넣으면 계산해 드립니다.';
     const max = `이 용량에서 지수 1은 약 ${R.maxWeight(calc.type, ml).toFixed(1)}g입니다.`;
-    return g > 0 ? `경량화지수 <b>${R.lightIndex(calc.type, g, ml).toFixed(2)}</b>. ${max}` : max;
+    return g > 0 ? `경량화지수 <b>${R.officialIndex(calc.type, g, ml).toFixed(2)}</b>. ${max}` : max;
   }
   function form() {
     const a = store[type];
@@ -95,7 +95,7 @@ footer{padding-top:24px;padding-bottom:48px;font-size:.9rem;color:var(--sub)}
     if (k) {
       calc[k] = e.target.value; $('calcOut').innerHTML = calcText();
       if (+calc.ml > 0 && +calc.g > 0) {
-        a.light = R.lightIndex(calc.type, +calc.g, +calc.ml) <= 1 ? 'ok' : 'over';
+        a.light = R.officialIndex(calc.type, +calc.g, +calc.ml) <= 1 ? 'ok' : 'over';
         $('form').querySelector(`[name=light][value=${a.light}]`).checked = true;
       }
       return result();

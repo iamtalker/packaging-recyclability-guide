@@ -11,6 +11,12 @@ test('경량화지수: 상압병 500ml 30g = 1.13 (공단 화면 값)', () => {
   assert.strictEqual(R.lightIndex('normal', 30, 500).toFixed(2), '1.13');
   for (const t of Object.keys(R.LIGHT)) assert.ok(Math.abs(R.lightIndex(t, R.maxWeight(t, 500), 500) - 1) < 1e-9);
 });
+test('경량화지수는 소수점 셋째 자리에서 버린다 (별표 2 제7장, 공단 화면의 decimalFormat2)', () => {
+  assert.ok(R.lightIndex('normal', 26.72, 500) > 1.006);
+  assert.strictEqual(R.officialIndex('normal', 26.72, 500), 1);
+  assert.strictEqual(R.officialIndex('normal', 26.81, 500), 1.01);
+  assert.strictEqual(R.officialIndex('normal', 30, 500), 1.13);
+});
 test('답이 빠지면 등급을 내지 않는다', () => {
   assert.deepStrictEqual(R.evaluate('pet', { ...BASE.pet, use: 'drink' }).missing, ['light']);
 });

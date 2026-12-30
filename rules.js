@@ -18,6 +18,9 @@
   };
   const lightIndex = (type, weightG, volumeMl) =>
     LIGHT[type].k * weightG * Math.pow(volumeMl / 0.9, LIGHT[type].e);
+  // 별표 2 제7장: 소수점 셋째 자리에서 버려 둘째 자리까지만 쓴다. 1.009는 1.00이므로 '1 이하'다.
+  const officialIndex = (type, weightG, volumeMl) =>
+    Math.floor(lightIndex(type, weightG, volumeMl) * 100 + 1e-9) / 100;
   // 지수가 1이 되는 빈 병 무게(g)
   const maxWeight = (type, volumeMl) =>
     1 / (LIGHT[type].k * Math.pow(volumeMl / 0.9, LIGHT[type].e));
@@ -311,5 +314,5 @@
       .map(g => ({ grade: g, name: GRADES[g], cost: best[g].cost, total: best[g].list.length, plans: best[g].list.slice(0, perGrade) }));
   }
 
-  return { TYPES, GRADES, LIGHT, lightIndex, maxWeight, visible, evaluate, improve };
+  return { TYPES, GRADES, LIGHT, lightIndex, officialIndex, maxWeight, visible, evaluate, improve };
 });
