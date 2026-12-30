@@ -293,6 +293,9 @@
     return out;
   }
 
+  /* 아직 확정되지 않은 금지 예고: 페트 용기와 금속을 도구 없이는 분리하기 어렵게 결합한 재질 (2026.8.10 입법예고) */
+  const metalNotice = (typeId, a) => typeId === 'pet' && ['part', 'bad'].includes(a.cap);
+
   /* 목표 등급마다 비용이 가장 작은 변경 조합을 전수 탐색한다.
    * 비용: 몸체 재질 3, 그 밖의 변경 1. 실제 금액이 아니라 '바꿀 것이 적은 순서'를 위한 가중치다. */
   function improve(typeId, answers, perGrade = 4) {
@@ -328,5 +331,5 @@
       .map(g => ({ grade: g, name: GRADES[g], cost: best[g].cost, total: best[g].list.length, plans: best[g].list.slice(0, perGrade) }));
   }
 
-  return { TYPES, GRADES, LIGHT, lightIndex, officialIndex, maxWeight, visible, evaluate, banned, improve };
+  return { TYPES, GRADES, LIGHT, lightIndex, officialIndex, maxWeight, visible, evaluate, banned, metalNotice, improve };
 });

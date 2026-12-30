@@ -73,6 +73,12 @@ test('금지된 포장은 늘 재활용 어려움이고, 개선안에는 금지�
   } }
 });
 
+test('페트와 금속 결합 금지 예고는 금속이 있을 수 있는 마개에서만 알린다', () => {
+  for (const cap of ['part', 'bad']) assert(R.metalNotice('pet', { ...BASE.pet, cap }));
+  for (const cap of ['light', 'pet', 'sep', 'lid', 'heavy', 'law']) assert(!R.metalNotice('pet', { ...BASE.pet, cap }));
+  for (const t of ['tray', 'film', 'psp', 'foam']) assert(!R.metalNotice(t, { ...BASE[t], cap: 'bad' }));
+});
+
 function* all(type) {
   const t = R.TYPES[type];
   function* go(i, a) {
