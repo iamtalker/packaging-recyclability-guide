@@ -27,6 +27,7 @@ fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
 fieldset:first-of-type{border-top:0;padding-top:0}
 legend{font-weight:600;padding:0;float:left;width:100%;margin-bottom:6px}legend+*{clear:both}
 .notice{background:var(--acc-soft);border-radius:8px;padding:10px 12px;font-size:.93rem}
+.ban{border:1px solid var(--g0);border-radius:8px;padding:12px 14px;margin:12px 0}.ban h3{margin:0 0 6px;color:var(--g0)}.ban p:last-child{margin:0}
 .part{color:var(--sub);font-weight:400;font-size:.87rem;margin-right:6px}
 .opt{display:flex;gap:8px;padding:5px 0;cursor:pointer}.opt input{accent-color:var(--acc);margin:6px 0 0;flex:none}
 .calc{background:var(--acc-soft);border-radius:8px;padding:12px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:10px;align-items:end}
@@ -115,9 +116,14 @@ footer{padding-top:24px;padding-bottom:48px;font-size:.9rem;color:var(--sub)}
     if (!v.complete) {
       $('result').innerHTML = `<h2>예상 등급</h2><p class="sub">${v.missing.length}개 항목에 답하면 등급과 개선 방법이 나옵니다.</p>`; return;
     }
-    const plans = R.improve(type, a);
+    const plans = R.improve(type, a), bans = R.banned(type, a);
+    const banBox = !bans.length ? '' : `<div class="ban"><h3>${bans.some(b => b.sure) ? '사용이 금지된 포장입니다' : '사용이 금지된 재질인지 확인하세요'}</h3>
+      ${bans.map(b => `<p>${esc(b.what)}</p>`).join('')}
+      ${bans.some(b => b.pvc) ? '<p>PVC에는 예외가 있습니다. 몸체와 분리되는 마개의 코팅, 의약품·건강기능식품의 수축포장, 식용유지류의 압박포장, 상온에서 파는 고온살균 햄·소시지, 축산물·수산물용 랩 등입니다.</p>' : ''}
+      <p class="sub">재활용의무생산자에게 적용됩니다. 예외와 정확한 문구는 <a href="https://www.law.go.kr/행정규칙/포장재의재질ㆍ구조기준">포장재의 재질·구조 기준 제3조</a>에서 확인하세요.</p></div>`;
+    const mark = v.grade ? '' : '<p class="sub">재활용의무생산자는 이 등급을 받으면 포장에 "재활용 어려움"을 표시해야 합니다. 분리배출 표시 제외 대상 등 <a href="https://www.law.go.kr/행정규칙/포장재재질ㆍ구조등급표시기준">예외</a>가 있습니다.</p>';
     const locked = t.fields.some(f => (f.options.find(x => x.v === a[f.id]) || {}).lock);
-    $('result').innerHTML = `<h2>예상 등급</h2><p class="grade g${v.grade}">${v.name}</p>
+    $('result').innerHTML = `<h2>예상 등급</h2><p class="grade g${v.grade}">${v.name}</p>${mark}${banBox}
       <table>${v.parts.map(p => `<tr><td>${esc(p.part)}</td><td><b class="g${p.g}">${R.GRADES[p.g].replace('재활용 ', '')}</b></td><td>${esc(p.why)}</td></tr>`).join('')}</table>
       <h3>등급을 올리는 방법</h3>
       ${plans.length ? plans.map(s => `<h3 class="g${s.grade}">${s.name}${s.grade === 1 ? "으로" : "로"} 올리려면</h3>${s.plans.map((p, i) =>

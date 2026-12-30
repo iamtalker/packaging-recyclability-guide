@@ -279,6 +279,20 @@
     return { complete: true, grade, name: GRADES[grade], parts };
   }
 
+  /* 등급과 별개로 쓰면 안 되는 재질·구조. 근거: 포장재의 재질·구조 기준 제3조 (환경부고시 제2025-165호, 2025.10.1 시행)
+   * sure가 false면 선택지에 다른 재질도 섞여 있어 '해당한다면'으로만 알린다. */
+  function banned(typeId, a) {
+    const t = TYPES[typeId], out = [];
+    if (typeId === 'pet' && a.use === 'drink') {
+      if (a.color && a.color !== 'clear') out.push({ id: 'color', sure: true, what: '먹는샘물·음료에는 색이 있는 페트병을 쓸 수 없습니다.' });
+      if (hasLabel(a) && a.glue === 'fixed') out.push({ id: 'glue', sure: true, what: '먹는샘물·음료 페트병에는 열알칼리성으로 분리되지 않는 접착제를 쓸 수 없습니다.' });
+    }
+    const shown = visible(t, a);
+    if (shown.some(f => a[f.id] === 'pvc')) out.push({ id: 'pvc', sure: true, pvc: true, what: 'PVC 계열 포장재는 쓸 수 없습니다. PVC로 겹치거나 수축포장하거나 코팅한 것과 라벨도 포함됩니다.' });
+    else if (typeId === 'pet' && (a.label === 'bad' || a.cap === 'bad')) out.push({ id: 'pvc', sure: false, pvc: true, what: '고르신 라벨이나 마개·부속이 PVC 계열이라면 쓸 수 없습니다. 종이나 금속이라면 여기에 해당하지 않습니다.' });
+    return out;
+  }
+
   /* 목표 등급마다 비용이 가장 작은 변경 조합을 전수 탐색한다.
    * 비용: 몸체 재질 3, 그 밖의 변경 1. 실제 금액이 아니라 '바꿀 것이 적은 순서'를 위한 가중치다. */
   function improve(typeId, answers, perGrade = 4) {
@@ -314,5 +328,5 @@
       .map(g => ({ grade: g, name: GRADES[g], cost: best[g].cost, total: best[g].list.length, plans: best[g].list.slice(0, perGrade) }));
   }
 
-  return { TYPES, GRADES, LIGHT, lightIndex, officialIndex, maxWeight, visible, evaluate, improve };
+  return { TYPES, GRADES, LIGHT, lightIndex, officialIndex, maxWeight, visible, evaluate, banned, improve };
 });

@@ -51,6 +51,28 @@ test('더 적게 바꿔 더 높은 등급이 되면 낮은 등급의 방법은 �
     const s = R.improve(type, a); for (let k = 1; k < s.length; k++) assert.ok(s[k].cost >= s[k - 1].cost); } }
 });
 
+test('사용 금지: 고시 제3조의 세 가지를 알린다', () => {
+  const ids = (t, x) => R.banned(t, { ...BASE[t], ...x }).map(b => b.id + (b.sure ? '' : '?'));
+  const L = { label: 'light', glue: 'fixed', tear: 'yes' };
+  assert.deepStrictEqual(ids('pet', { use: 'drink' }), []);
+  assert.deepStrictEqual(ids('pet', { use: 'drink', color: 'green' }), ['color']);
+  assert.deepStrictEqual(ids('pet', { use: 'other', color: 'green' }), []);
+  assert.deepStrictEqual(ids('pet', { use: 'drink', ...L }), ['glue']);
+  assert.deepStrictEqual(ids('pet', { use: 'other', ...L }), []);
+  assert.deepStrictEqual(ids('pet', { use: 'drink', ...L, label: 'none' }), []); // 숨은 답은 세지 않는다
+  assert.deepStrictEqual(ids('pet', { cap: 'bad' }), ['pvc?']);
+  for (const t of ['tray', 'film']) assert.deepStrictEqual(ids(t, { body: 'pvc' }), ['pvc']);
+  for (const t of ['psp', 'foam']) assert.deepStrictEqual(ids(t, { att: 'pvc' }), ['pvc']);
+});
+
+test('금지된 포장은 늘 재활용 어려움이고, 개선안에는 금지된 것이 남지 않는다', () => {
+  for (const type of Object.keys(R.TYPES)) { let i = 0; for (const a of all(type)) {
+    if (R.banned(type, a).length) assert.strictEqual(R.evaluate(type, a).grade, 0, JSON.stringify(a));
+    if (i++ % 13) continue;
+    for (const s of R.improve(type, a)) for (const p of s.plans) assert.deepStrictEqual(R.banned(type, p.answers), []);
+  } }
+});
+
 function* all(type) {
   const t = R.TYPES[type];
   function* go(i, a) {
