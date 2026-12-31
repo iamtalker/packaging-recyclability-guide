@@ -125,7 +125,7 @@ footer{padding-top:24px;padding-bottom:48px;font-size:.9rem;color:var(--sub)}
       ${bans.map(b => `<p>${esc(b.what)}</p>`).join('')}
       ${bans.some(b => b.pvc) ? '<p>PVC에는 예외가 있습니다. 몸체와 분리되는 마개의 코팅, 의약품·건강기능식품의 수축포장, 식용유지류의 압박포장, 상온에서 파는 고온살균 햄·소시지, 축산물·수산물용 랩 등입니다.</p>' : ''}
       <p class="sub">재활용의무생산자에게 적용됩니다. 예외와 정확한 문구는 <a href="https://www.law.go.kr/행정규칙/포장재의재질ㆍ구조기준">포장재의 재질·구조 기준 제3조</a>에서 확인하세요.</p></div>`;
-    const soon = !R.metalNotice(type, a) ? '' : `<p class="sub">마개나 부속에 금속이 있다면: 도구 없이는 떼기 어렵게 금속을 결합한 페트 용기를 금지하는 규칙이 <a href="https://www.moleg.go.kr/lawinfo/makingInfo.mo?lawSeq=88022&lawCd=0&lawType=TYPE5&mid=a10104010000">2026년 8월에 예고</a>되었습니다. 2026년 12월 30일까지는 확정되지 않았습니다.</p>`;
+    const soon = !R.metalNotice(type, a) ? '' : `<p class="sub">마개나 부속에 금속이 있다면: 도구 없이는 떼기 어렵게 금속을 결합한 페트 용기를 금지하는 규칙이 <a href="https://www.moleg.go.kr/lawinfo/makingInfo.mo?lawSeq=88022&lawCd=0&lawType=TYPE5&mid=a10104010000">2026년 8월에 예고</a>되었습니다. 예고된 시행일은 <a href="https://www.energydaily.co.kr/news/articleView.html?idxno=202109">2028년 1월 1일</a>이고, 2026년 12월 31일까지는 확정되지 않았습니다.</p>`;
     const mark = v.grade ? '' : '<p class="sub">재활용의무생산자는 이 등급을 받으면 포장에 "재활용 어려움"을 표시해야 합니다. 분리배출 표시 제외 대상 등 <a href="https://www.law.go.kr/행정규칙/포장재재질ㆍ구조등급표시기준">예외</a>가 있습니다.</p>';
     const locked = t.fields.some(f => (f.options.find(x => x.v === a[f.id]) || {}).lock);
     $('result').innerHTML = `<h2>예상 등급</h2><p class="grade g${v.grade}">${v.name}</p>${mark}${banBox}${soon}
